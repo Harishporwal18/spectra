@@ -1,0 +1,13 @@
+node_modules/
+.env
+.npm
+coverage
+.cache
+__pycache__
+.DS_Store
+Thumbs.db
+thumbs.db
+.env.local
+session/
+.env.example
+*.log
