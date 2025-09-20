@@ -1,43 +1,35 @@
+// middleware/authAdmin.js
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+function authenticateToken(req, res, next) {
+  const token =
+    req.cookies?.authToken ||
+    (req.headers.authorization && req.headers.authorization.split(' ')[1]);
 
-// JWT Authentication Middleware
-const authenticateToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
 
-    if (!token) {
-        return res.status(401).json({ error: 'Access token required' });
+  jwt.verify(token, process.env.JWT_SECRET || 'changeme_secret', (err, user) => {
+    if (err) {
+      return res.status(403).json({ error: 'Invalid token' });
     }
-
-    jwt.verify(token, JWT_SECRET, (err, user) => {
-        if (err) {
-            return res.status(403).json({ error: 'Invalid or expired token' });
-        }
-        req.user = user;
-        next();
-    });
-};
-
-// Admin Authentication Middleware
-const authenticateAdmin = (req, res, next) => {
-    if (req.user.type !== 'admin') {
-        return res.status(403).json({ error: 'Admin access required' });
-    }
+    req.user = user;
     next();
-};
+  });
+}
 
-// Customer Authentication Middleware
-const authenticateCustomer = (req, res, next) => {
-    if (req.user.type !== 'customer') {
-        return res.status(403).json({ error: 'Customer access required' });
-    }
-    next();
-};
+// ensure the user is a customer
+function authenticateCustomer(req, res, next) {
+  if (req.user?.type !== 'customer') {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  next();
+}
 
-module.exports = {
-    authenticateToken,
-    authenticateAdmin,
-    authenticateCustomer
-};
+// generic pass-through (for routes valid for any authenticated user)
+function authenticate(req, res, next) {
+  return authenticateToken(req, res, next);
+}
+
+module.exports = { authenticateToken, authenticateCustomer, authenticate };

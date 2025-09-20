@@ -128,9 +128,25 @@ const updateCustomerProfile = async (req, res) => {
     }
 };
 
+const generateCertificate = async (req, res) => {
+  try {
+    const { productName } = req.body;
+
+    // Placeholder logic (replace with actual generation logic later)
+    res.json({
+      message: `Certificate for product '${productName}' generated successfully`,
+      customerId: req.user.id
+    });
+  } catch (error) {
+    console.error('Generate certificate error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 module.exports = {
     customerLogin,
     customerRegister,
     getCustomerDashboard,
-    updateCustomerProfile
+    updateCustomerProfile,
+    generateCertificate
 };
